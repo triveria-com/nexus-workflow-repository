@@ -12,6 +12,12 @@
         "credentialFormat": "jwt_vc_vcdm",
         "credentialType": "VerifiableCredential,DigitalProductPassport",
         "credentialIssuer": "IssuanceQueue",
+        "vcdmIssuer": {
+          "type": [
+            "CredentialIssuer"
+          ],
+          "name": "Example Supplier"
+        },
         "signingKeyIdentifier": "did",
         "numericStatusListIndex": true
       },

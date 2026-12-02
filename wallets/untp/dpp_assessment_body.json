@@ -12,6 +12,12 @@
         "credentialFormat": "jwt_vc_vcdm",
         "credentialType": "VerifiableCredential,DigitalConformityCredential",
         "credentialIssuer": "IssuanceQueue",
+        "vcdmIssuer": {
+          "type": [
+            "CredentialIssuer"
+          ],
+          "name": "Example Assessment Body"
+        },
         "signingKeyIdentifier": "did",
         "numericStatusListIndex": true
       }

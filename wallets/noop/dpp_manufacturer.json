@@ -12,6 +12,12 @@
         "credentialFormat": "jwt_vc_vcdm",
         "credentialType": "VerifiableCredential,DigitalProductPassport",
         "credentialIssuer": "IssuanceQueue",
+        "vcdmIssuer": {
+          "type": [
+            "CredentialIssuer"
+          ],
+          "name": "Example Manufacturer"
+        },
         "signingKeyIdentifier": "did",
         "numericStatusListIndex": true
       },
@@ -21,6 +27,12 @@
         "credentialFormat": "jwt_vc_vcdm",
         "credentialType": "VerifiableCredential,DigitalTraceabilityEvent",
         "credentialIssuer": "IssuanceQueue",
+        "vcdmIssuer": {
+          "type": [
+            "CredentialIssuer"
+          ],
+          "name": "Example Manufacturer"
+        },
         "signingKeyIdentifier": "did",
         "numericStatusListIndex": true
       }

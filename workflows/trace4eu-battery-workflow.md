@@ -40,13 +40,6 @@ questions:
       (August&Sons). rmc = mining certification body (BIMA). due-diligence-report = due
       diligence provider (RCS Global). battery-passport = only a TAO accrediting a
       manufacturer asks this; the manufacturer issues passports under its own role.
-  - id: network
-    prompt: Which EBSI network are you on — pilot or conformance?
-    required: false
-    options: [pilot, conformance]
-    hint: >-
-      The registry URLs differ. On conformance the Root TAO gets its authorisation from the
-      EBSI issuer mock. On pilot, EBSI support provides it as a signed JWT.
   - id: counterparty
     prompt: "Who are you exchanging with — their DID, BPNL, and a WMP connection or invitation URL?"
     required: false
@@ -258,11 +251,10 @@ workflow the manufacturer is one of them.
 ## Wallet configuration
 
 These snippets are worked examples to adapt, not to load verbatim. All wallets share
-the EBSI block below; this one uses **pilot** URLs. For conformance, replace
-`api-pilot` with `api-conformance`, set `conformanceClientId` to
-`https://api-conformance.ebsi.eu/conformance/v3/issuer-mock` on the RTAO, and set
-`statusListSchema` to
-`https://api-conformance.ebsi.eu/trusted-schemas-registry/v3/schemas/zrpwfYDBB5CcZweDGtFfvSb5xgMsFetkcCDGKPZAPwk4`.
+the EBSI block below. It uses the EBSI Core API v1 on the GRNET Pilot node; any Pilot node
+from the Trusted Nodes List (https://tnl.ebsi.eu/tnl.json) works, and an empty API URL takes
+the wallet deployment's default. The wallet refuses the legacy pilot APIs
+(`/authorisation/v4`, `/did-registry/v5`, …), and EBSI no longer runs a conformance network.
 
 ```json
 {
@@ -272,12 +264,12 @@ the EBSI block below; this one uses **pilot** URLs. For conformance, replace
   "EBSI": {
     "isOnboarded": false,
     "configuration": {
-      "conformanceClientId": "",
-      "authorization": "https://api-pilot.ebsi.eu/authorisation/v4",
-      "didRegistry": "https://api-pilot.ebsi.eu/did-registry/v5",
+      "authorization": "https://api-pilot.ebsi.grnet.gr/v1/auth",
+      "didRegistry": "https://api-pilot.ebsi.grnet.gr/v1/did-registry",
+      "trustedIssuersRegistry": "https://api-pilot.ebsi.grnet.gr/v1/issuers-registry",
+      "trustedSchemasRegistry": "https://api-pilot.ebsi.grnet.gr/v1/schemas-registry",
+      "ledger": "https://api-pilot.ebsi.grnet.gr/v1/ledger",
       "mainSchema": "https://api-pilot.ebsi.eu/trusted-schemas-registry/v3/schemas/z3MgUFUkb722uq4x3dv5yAJmnNmzDFeK5UC8x83QoeLJM",
-      "trustedIssuersRegistry": "https://api-pilot.ebsi.eu/trusted-issuers-registry/v5",
-      "trustedSchemasRegistry": "https://api-pilot.ebsi.eu/trusted-schemas-registry/v3",
       "statusListSchema": ""
     }
   },
@@ -634,8 +626,8 @@ parent side runs in the TAO's wallet and the child side in the issuer's.
 5. Keep `validUntil` no later than the underlying nomination or licence. Withdraw with
    `TfRevokeAccreditation` if it ends early.
 
-The RTAO's own setup (its authorisation from the EBSI issuer mock on conformance, or a
-signed JWT from EBSI support on pilot, then `TfAccreditAs({ type:
+The RTAO's own setup (its authorisation, a signed JWT from EBSI support on pilot, then
+`TfAccreditAs({ type:
 "RootTrustedAccreditationOrganisation" })`) happens once per ecosystem. It is out of scope
 here unless the user asks.
 

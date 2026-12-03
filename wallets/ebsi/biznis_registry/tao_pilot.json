@@ -7,12 +7,12 @@
     "EBSI": {
       "isOnboarded": false,
       "configuration": {
-        "conformanceClientId": "",
-        "authorization": "https://api-pilot.ebsi.eu/authorisation/v4",
-        "didRegistry": "https://api-pilot.ebsi.eu/did-registry/v5",
+        "authorization": "https://api-pilot.ebsi.grnet.gr/v1/auth",
+        "didRegistry": "https://api-pilot.ebsi.grnet.gr/v1/did-registry",
+        "trustedIssuersRegistry": "https://api-pilot.ebsi.grnet.gr/v1/issuers-registry",
+        "trustedSchemasRegistry": "https://api-pilot.ebsi.grnet.gr/v1/schemas-registry",
+        "ledger": "https://api-pilot.ebsi.grnet.gr/v1/ledger",
         "mainSchema": "https://api-pilot.ebsi.eu/trusted-schemas-registry/v3/schemas/z3MgUFUkb722uq4x3dv5yAJmnNmzDFeK5UC8x83QoeLJM",
-        "trustedIssuersRegistry": "https://api-pilot.ebsi.eu/trusted-issuers-registry/v5",
-        "trustedSchemasRegistry": "https://api-pilot.ebsi.eu/trusted-schemas-registry/v3",
         "statusListSchema": ""
       }
     },

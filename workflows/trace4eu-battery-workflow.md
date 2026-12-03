@@ -253,8 +253,7 @@ workflow the manufacturer is one of them.
 These snippets are worked examples to adapt, not to load verbatim. All wallets share
 the EBSI block below. It uses the EBSI Core API v1 on the GRNET Pilot node; any Pilot node
 from the Trusted Nodes List (https://tnl.ebsi.eu/tnl.json) works, and an empty API URL takes
-the wallet deployment's default. The wallet refuses the legacy pilot APIs
-(`/authorisation/v4`, `/did-registry/v5`, …), and EBSI no longer runs a conformance network.
+the wallet deployment's default.
 
 ```json
 {

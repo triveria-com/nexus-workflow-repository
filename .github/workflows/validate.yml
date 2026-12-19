@@ -29,3 +29,15 @@ jobs:
 
       - name: Build indexes
         run: npm run build
+
+      # The import link reads a package's zip from the repository itself, so a
+      # zip the build would change, or one it would create, must be committed
+      # with the folder it comes from.
+      - name: Check the committed package zips are current
+        run: |
+          changed=$(git status --porcelain -- 'workflows/*.zip')
+          if [ -n "$changed" ]; then
+            echo "$changed"
+            echo "::error::A workflow package's zip is missing or out of date. Run npm run build and commit workflows/<slug>.zip."
+            exit 1
+          fi

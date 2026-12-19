@@ -2,8 +2,9 @@
 
 Public repository of Triveria NEXUS Workflows.
 
-Each workflow is a single Markdown file with YAML frontmatter, stored under
-[`workflows/`](workflows/). The repository is published to GitHub Pages as a
+Each workflow is a Markdown file with YAML frontmatter, stored under
+[`workflows/`](workflows/), or a package: the same file together with the
+workflow's functions and screens, so that it runs as soon as it is imported. The repository is published to GitHub Pages as a
 small static site: a homepage listing every workflow, and a per-workflow page
 that renders the frontmatter (title, summary, questions) and the Markdown body.
 Each workflow page has an **Import to NEXUS** button that opens the workflow
@@ -18,6 +19,39 @@ directly in the NEXUS environment selected from the dropdown in the header
 2. Push to `main`. The `Deploy GitHub Pages` GitHub Action regenerates
    `workflows/data.json` (the file the site fetches at runtime) and publishes
    the site automatically.
+
+## Adding a workflow package
+
+A workflow whose steps call functions, or that has screens, is published as a
+package, so the import brings them along. A package is a folder named after
+the workflow's slug:
+
+```
+workflows/<slug>/
+  workflow.md              # the workflow document; its slug must be <slug>
+  functions/<name>.yaml    # name, description, parameters
+  functions/<name>.cel     # the function's script
+  uis/<name>.json          # name, description, components, dataModel
+```
+
+1. In NEXUS, open **Workflows**, click a workflow's download button and choose
+   **Package (.zip)**. Unzip it into `workflows/`: it unpacks to exactly this
+   folder.
+2. Run `npm run build`. It checks the folder and writes `workflows/<slug>.zip`.
+3. Commit the folder **and** the zip. The **Import to NEXUS** link reads the zip
+   from the repository (`raw.githubusercontent.com`), the source NEXUS trusts,
+   so it has to be committed, not only built. The zip is reproducible: building
+   the same files always gives the same bytes. The `Validate` check fails a
+   pull request whose zip is missing or out of date.
+
+NEXUS shows the package's functions and screens, and what each function does
+in a wallet, before it creates anything. The build checks a package's layout
+and the limits NEXUS reads it with:
+- at most 3 MiB zipped, 50 functions and 20 screens;
+- each function has both its `.yaml` and its `.cel`;
+- each screen is JSON with a `name` and `components`.
+
+It cannot check the scripts themselves: NEXUS does that on import.
 
 ## Wallet and credential templates
 

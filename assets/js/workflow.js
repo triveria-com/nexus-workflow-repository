@@ -6,7 +6,9 @@ const slug = decodeURIComponent(window.location.hash.slice(1));
 
 function buildImportUrl(workflow, environmentId) {
   const env = NEXUS_ENVIRONMENTS.find((e) => e.id === environmentId) || NEXUS_ENVIRONMENTS[0];
-  const rawUrl = rawWorkflowUrl(workflow.file);
+  // A package carries the workflow's functions and screens; importing only its
+  // workflow.md would leave them behind.
+  const rawUrl = rawWorkflowUrl(workflow.package || workflow.file);
   return `${env.baseUrl}/workflow_from_repository?workflow_url=${encodeURIComponent(rawUrl)}`;
 }
 
@@ -50,6 +52,24 @@ function renderQuestions(questions) {
   `;
 }
 
+function renderPackage(workflow) {
+  if (!workflow.package) return "";
+  const list = (items, empty) =>
+    items && items.length
+      ? `<ul>${items.map((item) => `<li><code>${escapeHtml(item)}</code></li>`).join("")}</ul>`
+      : `<p>${empty}</p>`;
+  return `
+    <section class="panel">
+      <h2>Package</h2>
+      <p>Imported with its functions and screens, so it runs as soon as it is in NEXUS. NEXUS shows what each function does before anything is created.</p>
+      <h3>Functions</h3>
+      ${list(workflow.functions, "None.")}
+      <h3>Screens</h3>
+      ${list(workflow.uis, "None.")}
+    </section>
+  `;
+}
+
 function renderExtraFrontmatter(frontmatter) {
   return `
     <details class="raw-frontmatter panel">
@@ -77,6 +97,7 @@ function render(workflow) {
       </a>
     </div>
 
+    ${renderPackage(workflow)}
     ${renderQuestions(workflow.questions)}
     ${renderExtraFrontmatter(workflow.frontmatter)}
 

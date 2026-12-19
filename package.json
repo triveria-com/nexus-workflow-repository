@@ -8,6 +8,7 @@
     "validate": "node scripts/validate-templates.mjs"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "gray-matter": "^4.0.3"
   }
 }

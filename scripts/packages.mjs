@@ -41,8 +41,13 @@ const LIMITS = {
 const FUNCTION_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const UI_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\.json$/;
 
-/** Every entry gets this timestamp, so the same files always zip to the same bytes. */
-const FIXED_MTIME = new Date("2000-01-01T00:00:00Z");
+/**
+ * Every entry gets this timestamp, so the same files always zip to the same
+ * bytes. A zip stores local time, and fflate reads the Date's local fields, so
+ * it is built from local fields too: a fixed instant would zip differently in
+ * every time zone, and CI (UTC) would find a zip built elsewhere stale.
+ */
+const FIXED_MTIME = new Date(2000, 0, 1);
 
 async function listDir(dir) {
   try {

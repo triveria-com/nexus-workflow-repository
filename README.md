@@ -66,7 +66,7 @@ from here in [#1](https://github.com/triveria-com/nexus-workflow-repository/issu
 | Kind | File | Identified by |
 |---|---|---|
 | Wallet | `wallets/<framework>/…/<slug>.json` | its path without `.json`, e.g. `noop/triveria_org` |
-| Credential | `credentials/<slug>.json` | its `credentialTypeId`, e.g. `urn:triveria.io:id:1` |
+| Credential | `credentials/<slug>.json` | its `credentialTypeId`, e.g. `urn:triveria.io:organization-member-badge:1` |
 
 - **Wallet templates** have a `name`, a `description`, a `summary`, and the wallet
   `config` sent to the wallet create call. Some also carry `localWalletData`, which is used by
@@ -82,8 +82,8 @@ from here in [#1](https://github.com/triveria-com/nexus-workflow-repository/issu
   summary (nexus-ai-backend ingests them into its knowledge base), so a vague summary is a
   template the assistant can't find. `description` is the short line shown in tw-web-app.
 - **Credential file names** are derived from the type id: lowercased, with every run of
-  characters other than `a-z` and `0-9` replaced by `-`. So `urn:triveria.io:id:1` is
-  `credentials/urn-triveria-io-id-1.json`. Type ids contain `:` and `,`, which are not
+  characters other than `a-z` and `0-9` replaced by `-`. So `urn:triveria.io:organization-member-badge:1` is
+  `credentials/urn-triveria-io-organization-member-badge-1.json`. Type ids contain `:` and `,`, which are not
   valid in file names everywhere. A derived name also lets a consumer find a template
   from its type id alone.
 

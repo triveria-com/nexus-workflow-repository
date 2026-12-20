@@ -1,0 +1,16 @@
+cel.bind(listed, wallet.CredentialList({"wallet-id": input.walletId, "interaction": "issuance", "type": "VerifiableCredential,DigitalProductPassport", "limit": 12, "sort": "desc"}),
+cel.bind(links, wallet.UntpLinkList({"wallet-id": input.walletId}),
+cel.bind(creds, listed.ok ? listed.body.list : [],
+cel.bind(published, links.ok ? links.body : [],
+cel.bind(items, creds.map(c, {"name": c.name, "credentialId": c.id, "status": c.status, "issuedOn": has(c.issuanceDate) ? string(c.issuanceDate).split("T")[0] : "", "pageUrl": published.exists(p, p.credentialId == c.id) ? "https://nexus.triveria.dev/p/" + input.walletId + "/" + c.id : ""}),
+{
+  "total": size(items),
+  "publishedCount": size(items.filter(i, i.pageUrl != "")),
+  "items": items,
+  "severity": size(items) == 0 ? "info" : (size(items.filter(i, i.pageUrl != "")) == size(items) ? "success" : "warning"),
+  "headline": size(items) == 0 ? "No passport has been issued from this wallet yet." : string(size(items)) + (size(items) == 1 ? " passport issued" : " passports issued") + ", " + string(size(items.filter(i, i.pageUrl != ""))) + " with a public page.",
+  "details": size(items) == 0
+      ? "Issue the first passport in the Issue & publish tab; the QR code of its public page appears right after."
+      : items.map(i, "- " + (i.status == "valid" ? "Valid passport" : (i.status == "draft" ? "Draft passport" : "Passport (" + i.status + ")")) + (i.issuedOn == "" ? "" : " issued " + i.issuedOn) + (i.pageUrl == "" ? " · not published yet" : " · public page: " + i.pageUrl)).join("\n") + (size(items) == 12 ? "\n\nShowing the 12 most recently issued passports." : "")
+}
+)))))

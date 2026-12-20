@@ -1,0 +1,57 @@
+cel.bind(did, input.memberDid.trim(),
+cel.bind(v, wallet.VerifierDidVerify({"wallet-id": input.walletId, "did": did, "credentialType": "DigitalProductPassport"}),
+  !v.ok
+    ? {"checked": false, "trusted": false, "ready": false, "severity": "error", "did": did,
+       "title": "This DID could not be checked",
+       "headline": "The wallet could not answer for this DID. Check that the DID is written in full, e.g. did:web:supplier.example, then try again.",
+       "details": []}
+    : cel.bind(b, v.body,
+      cel.bind(chain, (("untp" in b) && b.untp != null && ("chain" in b.untp) && b.untp.chain != null) ? b.untp.chain : [],
+      cel.bind(reg, (("untp" in b) && b.untp != null && ("registrar" in b.untp) && b.untp.registrar != null) ? string(b.untp.registrar.did) : "",
+      cel.bind(policyOk, (("policy" in b) && b.policy != null) ? b.policy.ok : false,
+      cel.bind(ready, b.trusted && policyOk,
+      cel.bind(gaps, ("failures" in b && b.failures != null) ? b.failures.map(f,
+          f.code == "no recognition found" ? "This DID has no Digital Identity Anchor — no registrar has recognized it yet."
+          : f.code == "error getting DID document" ? "Its DID document could not be fetched — check the DID is spelled exactly as the member's identity panel shows it."
+          : f.code == "invalid digital identity anchor" ? "Its Digital Identity Anchor is not valid (signature, dates or status)."
+          : f.code == "not listed in the recognition credential" ? "The anchor does not name this DID."
+          : f.code == "trust anchor not active" ? "The registrar that issued its anchor is not active."
+          : f.code == "register not allowed for the registrar" ? "The register named in its anchor is not one this registrar may use."
+          : string(f.code)).distinct() : [],
+        {
+          "checked": true,
+          "did": did,
+          "trusted": b.trusted,
+          "ready": ready,
+          "severity": ready ? "success" : "warning",
+          "title": ready
+            ? "Anchored and trusted"
+            : (b.trusted ? "Anchored, but not cleared to issue passports" : "Not anchored yet"),
+          "headline": ready
+            ? "This member is anchored to a registrar this wallet trusts and may issue Digital Product Passports that other UNTP wallets accept."
+            : (b.trusted
+                ? "The member holds a valid Digital Identity Anchor, but it does not yet satisfy this wallet's policy for passport issuers."
+                : "This DID is not anchored to a registrar this wallet trusts, so passports it issues would not be accepted. Register it and offer its Digital Identity Anchor in Member onboarding."),
+          "details": [
+            {"label": "DID", "value": did},
+            {"label": "Anchored to a trusted registrar", "value": b.trusted ? "Yes" : "No"}
+          ]
+          + (reg == "" ? [] : [{"label": "Registrar", "value": reg}])
+          + (size(chain) == 0 ? [] : [{
+              "label": "Registered as",
+              "value": ((("entity" in chain[0]) && chain[0].entity != null && ("name" in chain[0].entity)) ? string(chain[0].entity.name) : did)
+                + ((("validUntil" in chain[0]) && chain[0].validUntil != null) ? " — anchor valid until " + string(chain[0].validUntil).replace("T", " ").replace("Z", "").split(".")[0] : "")
+            }])
+          + [{"label": "Issuer policy for Digital Product Passports", "value": policyOk
+              ? "Met — passports this member issues can be trusted by other UNTP wallets"
+              : "Not met — " + (b.trusted ? "its anchor does not allow it to issue passports" : "it has no valid anchor yet")}]
+          + gaps.map(g, {"label": "What is missing", "value": g})
+        }
+      ) // gaps
+      ) // ready
+      ) // policyOk
+      ) // reg
+      ) // chain
+      ) // b
+) // v
+) // did

@@ -1,0 +1,12 @@
+name: list-issued-passports
+description: "Read-only overview of the passports issued from the wallet: the 12
+  most recent Digital Product Passports with their status, issue date and the
+  app's public page link
+  (https://nexus.triveria.dev/p/{walletId}/{credentialId}) of each published
+  one, plus how many have a public page. Returns total, publishedCount, items,
+  severity, headline and details (Markdown bullet list) for the overview tab."
+parameters:
+  - description: The wallet to read.
+    name: walletId
+    required: true
+    type: string

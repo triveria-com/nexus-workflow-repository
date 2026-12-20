@@ -1,0 +1,13 @@
+name: issued-anchors
+description: "Lists every Digital Identity Anchor this registrar issued, with
+  its status and the DID it anchors. Returns <code>count</code>, a status banner
+  (<code>severity</code>, <code>title</code>, <code>headline</code>) and
+  <code>anchors</code>: an array of flat table rows {name, status, statusTone,
+  validUntil, did, credentialId}. <code>validUntil</code> is the raw ISO
+  date-time the wallet returns; <code>credentialId</code> feeds the
+  CredentialView modal that shows each anchor."
+parameters:
+  - description: The registrar wallet; injected by the host.
+    name: walletId
+    required: true
+    type: string

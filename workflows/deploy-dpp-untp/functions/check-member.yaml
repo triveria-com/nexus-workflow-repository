@@ -1,0 +1,16 @@
+name: check-member
+description: "Checks whether a member DID is anchored to a registrar this wallet
+  trusts and satisfies the Digital Product Passport issuer policy. Returns
+  <code>trusted</code>, <code>ready</code> (anchored and trusted), a status
+  banner (<code>severity</code>, <code>title</code>, <code>headline</code>) and
+  <code>details</code>: an array of <code>{label, value}</code> rows in plain
+  language, including one row per thing still missing."
+parameters:
+  - description: The registrar wallet doing the check; injected by the host.
+    name: walletId
+    required: true
+    type: string
+  - description: The DID of the member to check.
+    name: memberDid
+    required: true
+    type: string

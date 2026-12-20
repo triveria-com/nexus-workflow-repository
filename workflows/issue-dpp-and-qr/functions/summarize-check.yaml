@@ -1,0 +1,11 @@
+name: summarize-check
+description: "Turns the result of the published-passport check
+  (DppVerification's resultPath) into a plain-language outcome: severity,
+  headline, the passed and total check counts, and a details line naming any
+  failing check. No wallet calls."
+parameters:
+  - description: "The check result: status, verified, name, issuer and the list of
+      checks with their status."
+    name: check
+    required: true
+    type: object

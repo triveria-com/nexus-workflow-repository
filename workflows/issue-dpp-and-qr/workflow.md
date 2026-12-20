@@ -1,16 +1,16 @@
 ---
 slug: issue-dpp-and-qr
 title: Issue a UNTP Digital Product Passport and show its QR code
-summary: Issue a UNTP Digital Product Passport from a UNTP member wallet through one dialog that also publishes it as the wallet's dpp link, then display the printable QR code of its public page plus the same verification a scanner of that code gets. The issue card opens on an overview of the passports already issued, each linked by its nexus.triveria.dev public page.
+summary: Issue a UNTP Digital Product Passport from a UNTP member wallet through one dialog that also publishes it as the wallet's dpp link, then display the printable QR code of its public page plus the same verification a scanner of that code gets. The issue card opens on an overview of the passports already issued, each linked to its public page.
 ---
 
 # Issue a UNTP Digital Product Passport and show its QR code
 
-Runs in the UNTP member wallet **North-East Logistics Member** (walletId `01a24d80-dfeb-7daf-bf4b-d5ed32c1ed7c`). It self-issues UNTP Digital Product Passports through its `dpp-issuer` (credential type `VerifiableCredential,DigitalProductPassport`, `jwt_vc_vcdm`) and trusts the North-East Logistics Registrar Authority as its anchor.
+Runs in a UNTP member wallet: a wallet with a `did:web` that self-issues UNTP Digital Product Passports through a `dpp-issuer` (credential type `VerifiableCredential,DigitalProductPassport`, `jwt_vc_vcdm`) and is anchored by its UNTP registrar. The wallet is the one the workflow is opened from.
 
-The workflow UI **Issue a Digital Product Passport and print its QR code** (id `d576e183-3fbb-48f2-a532-0ac0ac27a066`) is the whole interface. Its **Issue and publish** card has two tabs, with **Issued passports** (the overview) open first and **Issue & publish** (the dialog that issues a new one) second. Below the card the QR code and its verification follow the passport that was just issued.
+The workflow UI **Issue a Digital Product Passport and print its QR code** is the whole interface. Its **Issue and publish** card has two tabs, with **Issued passports** (the overview) open first and **Issue & publish** (the dialog that issues a new one) second. Below the card the QR code and its verification follow the passport that was just issued.
 
-Public pages of a published passport are the app's pages, `https://nexus.triveria.dev/p/{walletId}/{credentialId}` — that is the link the QR code encodes and the link the overview lists.
+Public pages of a published passport are pages of the NEXUS app the workflow runs in, at `/p/{walletId}/{credentialId}` — the page the QR code encodes and the one the overview links to.
 
 ## Step 1 — Read the wallet's publishing readiness
 
@@ -20,7 +20,7 @@ The UI shows `statusTitle` and `headline` in an `Alert` (severity from `severity
 
 ## Step 2 — Overview tab: the passports already issued
 
-The **Issued passports** tab (the default tab) runs function `list-issued-passports` (read-only, on opening the tab and from its Refresh list button). It reads the wallet's issued `VerifiableCredential,DigitalProductPassport` credentials (the 12 most recent) and joins them with the wallet's UNTP links, so each passport shows its status, issue date and — when published — its public page `https://nexus.triveria.dev/p/{walletId}/{credentialId}`. It returns `total`, `publishedCount`, `severity`, `headline`, `items` and `details` (a Markdown bullet list of the passports).
+The **Issued passports** tab (the default tab) runs function `list-issued-passports` (read-only, on opening the tab and from its Refresh list button). It reads the wallet's issued `VerifiableCredential,DigitalProductPassport` credentials (the 12 most recent) and joins them with the wallet's UNTP links, so each passport shows its status, issue date and — when published — a link to its public page, `/p/{walletId}/{credentialId}`, relative so it opens on the same NEXUS. It returns `total`, `publishedCount`, `severity`, `headline`, `items` and `details` (a Markdown bullet list of the passports, with their links).
 
 The UI shows `headline` in an `Alert` (severity from `severity`) and `details` as text.
 

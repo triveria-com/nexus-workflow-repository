@@ -1,0 +1,19 @@
+cel.bind(c, has(input.check) ? input.check : {},
+cel.bind(checks, "checks" in c ? c.checks : [],
+cel.bind(total, size(checks),
+cel.bind(passed, size(checks.filter(x, x.status == "passed")),
+cel.bind(failed, checks.filter(x, x.status == "failed"),
+cel.bind(notChecked, size(checks.filter(x, x.status == "not-checked")),
+cel.bind(status, "status" in c ? string(c.status) : "",
+{
+  "severity": status != "checked" ? "warning" : (size(failed) > 0 ? "error" : "success"),
+  "headline": status != "checked" ? "The published passport could not be checked." : (size(failed) > 0 ? "The published passport has a problem." : "The published passport verifies."),
+  "passedCount": passed,
+  "totalCount": total,
+  "details": status != "checked"
+      ? "Open the public page of the passport to see it as a scanner does."
+      : (size(failed) > 0
+          ? "Failing check: " + failed[0].name + (size(failed) > 1 ? " and " + string(size(failed) - 1) + " more" : "") + ". Do not print the code until this is fixed."
+          : string(passed) + " of " + string(total) + " checks passed" + (notChecked > 0 ? ", " + string(notChecked) + " not performed here (such as the issuer's Digital Identity Anchor)." : "."))
+})
+))))))

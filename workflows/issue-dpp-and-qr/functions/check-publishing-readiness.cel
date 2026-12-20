@@ -1,0 +1,45 @@
+cel.bind(w, wallet.WalletGet({"wallet_id": input.walletId}),
+!w.ok ? {
+    "ready": false,
+    "anchored": false,
+    "severity": "error",
+    "headline": "The wallet details could not be read.",
+    "statusTitle": "Wallet unavailable",
+    "details": "",
+    "registrars": [],
+    "publishedCount": 0
+  } :
+cel.bind(cfg, w.body.config,
+cel.bind(issuers, has(cfg.credentialIssuers) ? cfg.credentialIssuers : [],
+cel.bind(dppIssuers, issuers.filter(i, string(i.credentialType).contains("DigitalProductPassport")),
+cel.bind(reg, wallet.UntpRegistryList({"wallet-id": input.walletId}),
+cel.bind(links, wallet.UntpLinkList({"wallet-id": input.walletId}),
+cel.bind(published, links.ok ? links.body : [],
+cel.bind(dppLinks, published.filter(l, l.linkType.lowerAscii().contains("dpp")),
+cel.bind(diaLinks, published.filter(l, l.linkType.lowerAscii().contains("dia")),
+cel.bind(anchored, (has(cfg.UNTP) ? (has(cfg.UNTP.isOnboarded) ? cfg.UNTP.isOnboarded : false) : false) || size(diaLinks) > 0,
+cel.bind(registrarNames, reg.ok ? reg.body.registrars.map(r, has(r.name) ? (r.name == "" ? r.did : r.name) : r.did) : [],
+cel.bind(ready, size(dppIssuers) > 0,
+{
+  "ready": ready,
+  "anchored": anchored,
+  "walletName": w.body.name,
+  "did": reg.ok ? reg.body.self.did : "",
+  "trustFramework": string(cfg.trustFramework),
+  "issuerName": size(dppIssuers) > 0 ? dppIssuers[0].name : "",
+  "registrars": registrarNames,
+  "publishedCount": size(dppLinks),
+  "severity": ready ? (anchored ? "success" : "warning") : "error",
+  "statusTitle": ready ? (anchored ? "Ready to issue and publish" : "Not anchored yet") : "No passport issuer configured",
+  "headline": ready
+      ? (anchored ? "This wallet can issue and publish a Digital Product Passport." : "This wallet can issue a passport, but it is not anchored to a registrar yet, so other UNTP members will not trust it.")
+      : "This wallet has no Digital Product Passport issuer configured, so it cannot issue one.",
+  "details": "- **Wallet:** " + w.body.name
+     + "\n- **DID:** " + (reg.ok ? reg.body.self.did : "not available")
+     + "\n- **Trust framework:** " + string(cfg.trustFramework)
+     + "\n- **Passport issuer:** " + (size(dppIssuers) > 0 ? dppIssuers[0].name : "none configured")
+     + "\n- **Registrar anchor:** " + (anchored ? "anchored" : "not anchored yet")
+     + "\n- **Trusted registrars:** " + (size(registrarNames) > 0 ? registrarNames[0] + (size(registrarNames) > 1 ? " (+" + string(size(registrarNames) - 1) + " more)" : "") : "none listed")
+     + "\n- **Passports published so far:** " + string(size(dppLinks))
+})
+)))))))))))

@@ -1,0 +1,29 @@
+cel.bind(d, wallet.TfUntpDiaList({"wallet-id": input.walletId}),
+  !d.ok
+    ? {"loaded": false, "count": 0, "severity": "warning", "title": "Anchors not available",
+       "headline": "This wallet is not a UNTP registrar wallet, so it has no Digital Identity Anchors to list.",
+       "anchors": []}
+    : cel.bind(valid, size(d.body.filter(x, x.status == "valid")),
+      cel.bind(other, size(d.body) - valid,
+        {
+          "loaded": true,
+          "count": size(d.body),
+          "validCount": valid,
+          "severity": size(d.body) == 0 ? "info" : (other == 0 ? "success" : "warning"),
+          "title": size(d.body) == 0 ? "No anchors issued yet" : "Digital Identity Anchors issued",
+          "headline": size(d.body) == 0
+            ? "This registrar has not issued any Digital Identity Anchor yet. Register a member and offer its anchor in Member onboarding."
+            : string(size(d.body)) + " anchor(s) issued from this wallet — " + string(valid) + " valid"
+                + (other == 0 ? ", none revoked or suspended" : ", " + string(other) + " no longer valid"),
+          "anchors": d.body.map(x, {
+            "name": ((("name" in x) && x.name != null && string(x.name) != "") ? string(x.name) : "Unnamed member"),
+            "status": x.status == "valid" ? "Valid" : (x.status == "revoked" ? "Revoked" : (x.status == "suspended" ? "Suspended" : "Invalid")),
+            "statusTone": x.status == "valid" ? "success" : (x.status == "suspended" ? "warning" : "error"),
+            "validUntil": ((("validUntil" in x) && x.validUntil != null) ? string(x.validUntil) : ""),
+            "did": string(x.did),
+            "credentialId": string(x.credentialId)
+          })
+        }
+      ) // other
+    ) // valid
+) // d

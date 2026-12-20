@@ -1,0 +1,37 @@
+cel.bind(wl, wallet.WalletList({"tenantId": input.tenantId}),
+cel.bind(en, wallet.TenantEnrollmentList({"tenant_id": input.tenantId}),
+cel.bind(dias, wallet.TfUntpDiaList({"wallet-id": input.walletId}),
+cel.bind(reqs, wallet.TfUntpRequestList({"wallet-id": input.walletId}),
+cel.bind(ok, wl.ok && en.ok,
+  {
+    "loaded": ok,
+    "severity": ok ? "info" : "warning",
+    "title": ok ? "Tenant overview" : "Tenant not readable",
+    "headline": ok
+      ? string(size(wl.body)) + " wallets in tenant " + input.tenantId
+        + " · " + string(size(en.body)) + " invitation(s) waiting to be redeemed"
+        + " · " + (dias.ok ? string(size(dias.body)) : "no") + " anchor(s) issued"
+        + " · " + (reqs.ok ? string(size(reqs.body)) : "no") + " offer(s) waiting to be accepted"
+      : "Only a Tenant Owner of tenant " + input.tenantId + " can list its wallets, invitations and anchors.",
+    "wallets": wl.ok
+      ? wl.body.map(x, {"name": string(x.name), "walletId": string(x.walletId)})
+      : [],
+    "invitations": en.ok
+      ? en.body.map(e, {"walletName": string(e.walletName), "validUntil": string(e.expiresAt)})
+      : [],
+    "anchors": dias.ok
+      ? dias.body.map(d, {"name": (("name" in d && d.name != null && string(d.name) != "") ? string(d.name) : "Unnamed member"),
+          "status": d.status == "valid" ? "Valid" : (d.status == "revoked" ? "Revoked" : (d.status == "suspended" ? "Suspended" : "Invalid")),
+          "statusTone": d.status == "valid" ? "success" : (d.status == "suspended" ? "warning" : "error"),
+          "validUntil": ((("validUntil" in d) && d.validUntil != null) ? string(d.validUntil) : ""),
+          "credentialId": string(d.credentialId)})
+      : [],
+    "offers": reqs.ok
+      ? reqs.body.map(r, {"name": string(r.dia.name), "did": string(r.did), "validUntil": string(r.validUntil)})
+      : []
+  }
+) // ok
+) // reqs
+) // dias
+) // en
+) // wl

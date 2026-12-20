@@ -1,0 +1,42 @@
+cel.bind(w, wallet.WalletGet({"wallet_id": input.walletId}),
+  !w.ok
+    ? {"ready": false, "severity": "error", "title": "Wallet details unavailable",
+       "headline": "This wallet could not be read. Check that a wallet is selected, then try again.",
+       "details": [], "did": "", "walletName": ""}
+    : cel.bind(untp, "UNTP" in w.body.config ? w.body.config.UNTP : {},
+      cel.bind(role, "role" in untp ? string(untp.role) : "",
+      cel.bind(regName, ("registrar" in untp && untp.registrar != null) ? string(untp.registrar.name) : "",
+      cel.bind(idr, wallet.WalletIdentifierGet({"wallet-id": input.walletId}),
+      cel.bind(reg, wallet.UntpRegistryList({"wallet-id": input.walletId}),
+      cel.bind(enf, wallet.TenantEnrollmentList({"tenant_id": input.tenantId}),
+      cel.bind(did, idr.ok ? string(idr.body.identifier) : "",
+      cel.bind(ready, role == "registrar" && enf.ok && did != "",
+        {
+          "ready": ready,
+          "severity": ready ? "success" : "warning",
+          "title": ready ? "Initiation is done" : "Initiation is not complete yet",
+          "headline": ready
+            ? "This wallet is the ecosystem's UNTP registrar. Its DID is the authority anchor the member template must name, and it can invite members and issue their Digital Identity Anchors."
+            : "Still to do:" + (role == "registrar" ? "" : " · this wallet is not a UNTP registrar") + (enf.ok ? "" : " · you are not a Tenant Owner of tenant " + input.tenantId) + (did == "" ? " · the wallet has no DID" : ""),
+          "did": did,
+          "walletName": string(w.body.name),
+          "details": [
+            {"label": "Wallet", "value": string(w.body.name)},
+            {"label": "DID", "value": did},
+            {"label": "UNTP role", "value": role == "" ? "Not a UNTP wallet" : role},
+            {"label": "Signs anchors as", "value": regName == "" ? "Not set" : regName},
+            {"label": "Trust framework", "value": string(w.body.config.trustFramework)},
+            {"label": "Tenant", "value": input.tenantId},
+            {"label": "Trusted registrar", "value": (reg.ok && "self" in reg.body && reg.body.self.listed) ? "Yes — the registrars this wallet trusts include its own DID, so other UNTP wallets accept its anchors" : "Not listed among the registrars this wallet trusts"},
+            {"label": "Invitations", "value": enf.ok ? string(size(enf.body)) + " waiting to be redeemed — you can create new ones in Member onboarding" : "You are not a Tenant Owner of this tenant, so invitations cannot be created"}
+          ]
+        }
+      ) // ready
+      ) // did
+      ) // enf
+      ) // reg
+      ) // idr
+      ) // regName
+      ) // role
+      ) // untp
+  ) // w

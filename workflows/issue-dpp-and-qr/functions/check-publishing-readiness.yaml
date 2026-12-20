@@ -1,0 +1,12 @@
+name: check-publishing-readiness
+description: "Read-only. Reports whether the wallet can issue and publish a UNTP
+  Digital Product Passport: its name and DID, the configured Digital Product
+  Passport issuer, whether it is anchored by a trusted registrar (UNTP onboarded
+  or a published dia link), the registrars it trusts and how many passports it
+  has published. Returns ready, anchored, severity, statusTitle, headline,
+  details (Markdown bullet list), registrars and publishedCount."
+parameters:
+  - description: The wallet to read.
+    name: walletId
+    required: true
+    type: string

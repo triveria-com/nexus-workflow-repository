@@ -1,0 +1,20 @@
+name: tenant-members
+description: "Overview for the Members overview tab: the wallets in the tenant,
+  the invitations not redeemed yet, the Digital Identity Anchors this registrar
+  issued and the anchor offers nobody accepted yet. Returns a status banner
+  (<code>severity</code>, <code>title</code>, <code>headline</code>) and four
+  arrays of flat table rows: <code>wallets</code> ({name, walletId}),
+  <code>invitations</code> ({walletName, validUntil}), <code>anchors</code>
+  ({name, status, statusTone, validUntil, credentialId}) and <code>offers</code>
+  ({name, did, validUntil}). Dates are the raw ISO date-times the wallet
+  returns; <code>credentialId</code> feeds the CredentialView modal that shows
+  each anchor."
+parameters:
+  - description: The registrar wallet; injected by the host.
+    name: walletId
+    required: true
+    type: string
+  - description: The signed-in operator's tenant; injected by the host.
+    name: tenantId
+    required: true
+    type: string

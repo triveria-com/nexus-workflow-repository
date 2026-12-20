@@ -1,0 +1,17 @@
+name: initiation-status
+description: "Reads the registrar wallet for the Initiation screen: its DID,
+  UNTP role, the name it signs anchors as, the tenant passed in by the host,
+  whether its own DID is a trusted registrar, and how many invitations are
+  waiting. Returns <code>ready</code>,
+  <code>severity</code>/<code>title</code>/<code>headline</code> for the status
+  banner, and <code>details</code>: an array of <code>{label, value}</code> rows
+  for the wallet-details table."
+parameters:
+  - description: The registrar wallet to read; injected by the host.
+    name: walletId
+    required: true
+    type: string
+  - description: The signed-in operator's tenant; injected by the host.
+    name: tenantId
+    required: true
+    type: string

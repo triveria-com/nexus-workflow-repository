@@ -1,0 +1,103 @@
+{
+  "name": "Organization Member Badge Issuer (ID card login)",
+  "description": "Issues Organization Member Badges filled from the member's national ID card",
+  "summary": "Organization wallet on the NOOP trust framework that issues Organization Member Badges (urn:triveria.io:organization-member-badge:1, sd_jwt_vc) after the member logs in with their national ID card. Its VPDriven issuer uses custom authorization with useAuthnProviderResult and no authnProviderUrl, which Nexus fills with the deployment's ID card OpenID Provider (with its client ID) when the wallet is created; a deployment without ID card login refuses the template. The card fills firstName, familyName and photo through the mapping (given_name, family_name, picture). The organisation starts every issuance: it prepares the badge with the email and companyRole, Nexus pre-fills companyName, issuingAuthority, serialNumber and the dates, and the member accepts the offer in the Triveria mobile wallet, which reads the card. It needs no tenant enrollment. It verifies the badge's company name and role.",
+  "config": {
+    "trustFramework": "NOOP",
+    "credentialIssuers": [
+      {
+        "id": "member_badge_id_card",
+        "name": "Organization Member Badge (ID card)",
+        "credentialFormat": "sd_jwt_vc",
+        "credentialIssuer": "VPDriven",
+        "credentialType": "urn:triveria.io:organization-member-badge:1",
+        "authorization": "custom",
+        "issuerConfiguration": {
+          "useAuthnProviderResult": true,
+          "mapping": {
+            "$[0].given_name": "$.firstName",
+            "$[0].family_name": "$.familyName",
+            "$[0].picture": "$.photo"
+          }
+        },
+        "disclosableClaims": [
+          "$.familyName",
+          "$.firstName",
+          "$.companyRole",
+          "$.companyName",
+          "$.email",
+          "$.photo"
+        ]
+      }
+    ],
+    "credentialVerifiers": [
+      {
+        "id": "id_triveria_company_role",
+        "name": "Triveria Company Role",
+        "presentationDefinition": {
+          "format": {
+            "jwt_vc": {
+              "alg": [
+                "ES256"
+              ]
+            },
+            "jwt_vp": {
+              "alg": [
+                "ES256"
+              ]
+            }
+          },
+          "id": "id_triveria_anonymous_presentation",
+          "input_descriptors": [
+            {
+              "id": "id_triveria_VerifiableTriveriaId",
+              "constraints": {
+                "fields": [
+                  {
+                    "name": "Organization Member Badge",
+                    "filter": {
+                      "const": "urn:triveria.io:organization-member-badge:1",
+                      "type": "string"
+                    },
+                    "path": [
+                      "$.vct"
+                    ]
+                  },
+                  {
+                    "name": "Photo",
+                    "path": [
+                      "$.photo"
+                    ]
+                  },
+                  {
+                    "name": "Company Name",
+                    "path": [
+                      "$.companyName"
+                    ]
+                  },
+                  {
+                    "name": "Company Role",
+                    "path": [
+                      "$.companyRole"
+                    ]
+                  },
+                  {
+                    "name": "Photo",
+                    "path": [
+                      "$.photo"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "oidcRevision": {
+      "oidc4vci": "Draft15",
+      "oidc4vp": "Draft23"
+    },
+    "walletKeyIdentifier": "did"
+  }
+}

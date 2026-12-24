@@ -1,7 +1,7 @@
 {
   "name": "Triveria Holder",
   "description": "This identity can hold credentials issued on the NOOP framework",
-  "summary": "Holder wallet on the NOOP trust framework that holds credentials issued on NOOP, such as the Organization Member Badge. It configures no issuers, and verifies the company name and role of an Organization Member Badge (urn:triveria.io:organization-member-badge:1). The twt liveness check uses it as its holder. It suits the enrollment template of an organization that issues the badge from ID scans: each member enrolls into a wallet created from it, and the issuer proxy issues their badge to that wallet.",
+  "summary": "Holder wallet on the NOOP trust framework that holds credentials issued on NOOP, such as the Organization Member Badge. It configures no issuers, and verifies the company name and role of an Organization Member Badge (urn:triveria.io:organization-member-badge:1). The twt liveness check uses it as its holder.",
   "config": {
     "trustFramework": "NOOP",
     "credentialIssuers": [],

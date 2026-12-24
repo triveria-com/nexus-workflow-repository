@@ -1,7 +1,7 @@
 {
   "name": "Triveria Organization",
   "description": "This identity can issue, revoke and verify organization member badges of type urn:triveria.io:organization-member-badge:1",
-  "summary": "Triveria organization wallet on the NOOP trust framework. It issues, revokes and verifies Organization Member Badges (urn:triveria.io:organization-member-badge:1, sd_jwt_vc), with two verifiers: one for the company name and role, and one for the holder's identity (name and email). The twt liveness check uses it as its issuer and verifier, with noop/triveria_holder as the holder. It is also the organization wallet for issuing the badge from a scanned national ID card or passport: enable tenant enrollment on it issuing the badge, and the issuer proxy issues it through its triveria_company_id issuer to each member who enrolls and scans in the mobile wallet. The name and photo come from the scan, the email and role from the member's invitation.",
+  "summary": "Triveria organization wallet on the NOOP trust framework. It issues, revokes and verifies Organization Member Badges (urn:triveria.io:organization-member-badge:1, sd_jwt_vc), with two verifiers: one for the company name and role, and one for the holder's identity (name and email). The twt liveness check uses it as its issuer and verifier, with noop/triveria_holder as the holder. To issue the badge after the member logs in with their national ID card, use noop/organization_badge_id_card instead.",
   "config": {
     "trustFramework": "NOOP",
     "credentialIssuers": [

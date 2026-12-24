@@ -1,7 +1,7 @@
 {
-  "name": "VPDriven Issuer (custom authentication provider)",
-  "description": "Issues a Power of Attorney with claims mapped from a custom authentication provider's data",
-  "summary": "NOOP wallet illustrating a VPDriven issuer that sources claims from a custom authentication provider or authentic source (authorization openidCustom, authnProviderUrl) instead of a live credential presentation. A Power of Attorney credential (jwt_vc_vcdm) is issued with firstName, familyName and dateOfBirth mapped, via issuerConfiguration.mapping, from the authentication service's returned data array. Use oauthCustom instead of openidCustom when the flow must be compatible with the EUDI reference wallet.",
+  "name": "VPDriven Issuer (OpenID Connect login)",
+  "description": "Issues a Power of Attorney with claims mapped from the user's login at an OpenID Connect provider",
+  "summary": "NOOP wallet illustrating a VPDriven issuer that fills claims from the user's login at the issuer's own OpenID Connect provider instead of a live credential presentation. Its authorization is custom: authnProviderUrl is the provider's issuer URL (https, as its discovery document names it) and authnClientId the wallet's public client there, which must allow PKCE and the redirect URI {authorization server URL}/authn_callback. With useAuthnProviderResult, a Power of Attorney credential (jwt_vc_vcdm) is issued with firstName, familyName and dateOfBirth mapped, via issuerConfiguration.mapping, from the ID token's claims ($[0].<claim>). Replace the example provider and client ID with your own. custom also works with the EUDI reference wallet. For a login with the national ID card at the deployment's own provider, see noop/organization_badge_id_card.",
   "config": {
     "trustFramework": "NOOP",
     "walletKeyIdentifier": "did",
@@ -12,14 +12,15 @@
         "credentialFormat": "jwt_vc_vcdm",
         "credentialType": "VerifiableCredential,VerifiableAuthorisation,PowerOfAttorney",
         "credentialIssuer": "VPDriven",
-        "authorization": "openidCustom",
-        "authnProviderUrl": "https://my.authn.provider.com/handle_request",
+        "authorization": "custom",
+        "authnProviderUrl": "https://login.example.com",
+        "authnClientId": "your-client-id",
         "issuerConfiguration": {
-          "credentialVerifierId": "national_id_identity_disclosure",
+          "useAuthnProviderResult": true,
           "mapping": {
             "$[0].given_name": "$.firstName",
             "$[0].family_name": "$.familyName",
-            "$[2].date_of_birth": "$.dateOfBirth"
+            "$[0].birthdate": "$.dateOfBirth"
           }
         }
       }

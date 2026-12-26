@@ -162,8 +162,8 @@ both Triveria wallets:
     provider. This workflow instead runs the PID verification as a separate, earlier step
     and issues from its result through the `IssuanceQueue`.
   - `authorization` is `oauthNoAuth` for testing (a mock server that authorises every
-    caller) and `oauthCustom` with an `authnProviderUrl` in production. `openid` and
-    `openidCustom` do not work.
+    caller) and `custom` in production: the user logs in at the issuer's OpenID Connect
+    provider, named by `authnProviderUrl` and `authnClientId`. `openid` does not work.
 
 ## Wallet configuration
 
@@ -251,8 +251,9 @@ personal administrative number.
 }
 ```
 
-For production replace `"authorization": "oauthNoAuth"` with `"oauthCustom"` plus an
-`authnProviderUrl` — with `oauthNoAuth`, whoever opens the offer URL gets the credential.
+For production replace `"authorization": "oauthNoAuth"` with `"custom"` plus the provider's
+`authnProviderUrl` and the wallet's `authnClientId` there — with `oauthNoAuth`, whoever opens
+the offer URL gets the credential.
 If your EUDI wallets still hold older PIDs, add their type to `vct_values`
 (e.g. `"eu.europa.ec.eudi.pid.1"`) and check which date-of-birth claim name they use.
 
